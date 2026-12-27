@@ -1,8 +1,9 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Allow reload on manual update when user is not actively typing in an input.
 function canApplyUpdate() {
-  return count === 0;
+  const active = document.activeElement;
+  return !(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

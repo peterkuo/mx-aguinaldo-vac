@@ -1,41 +1,57 @@
 # mx-aguinaldo-vac 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與地區標記
+- **產品名稱**：MX Aguinaldo & Vacaciones（中文：墨西哥年終獎金與新制年假）
+- **Slug / Repo**：`mx-aguinaldo-vac` / `peterkuo/mx-aguinaldo-vac`（**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`MX`**（`index.html` 標註 `data-region="MX"`，公開清單標記 `data-region="MX"`）。
+- **語系政策**：Beta 期產品內文 UI 提供 `es` + `en`（`APP_LANGS = ['es', 'en']`，其餘首選語系回退 `en`）；`#language` 依 R127 收折進「？」彈窗頂端；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附墨西哥地區標示（轉正式版前依 `languages.md` 補齊 18 語系 UI）。
+- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 核心功能與法規常數（`calc.js`）
+- **`LAW_META`（R130 / R196）**：`region: 'MX'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-02-01'`、`reviewDue: '2027-02-01'`、`authority: 'STPS (LFT Art. 76, 80, 87) · INEGI (UMA) · SAT (LISR Art. 93 XIV)'`、`officialUrl: 'https://www.inegi.org.mx/temas/uma/'`。超過 `reviewDue` 自動顯示低調黃色警示條 `#lawReviewBanner` 且保持開放試算。
+- **Aguinaldo（LFT Art. 87 + LISR Art. 93 XIV）**：法定最低 15 天（支援 20 / 30 / 自訂天數），整數 centavos 精算，免稅上限 **30 UMA**（2026 年 `$117.31/日` → `$3,519.30`；2025 年 `$113.14/日` → `$3,394.20`），超出部分計入 ISR 應稅基數，確保 `exempt + taxable === gross`。
+- **Vacaciones Dignas & Prima Vacacional（LFT Art. 76, 78, 80）**：第 1 年 12 天、每年 +2 天至第 5 年 20 天、第 6 年起每 5 年 +2 天（6–10 年 22 天…）；25% 法定最低 Prima Vacacional（支援 50% / 100% / 自訂%），免稅上限 **15 UMA**（2026 年 `$1,759.65`；2025 年 `$1,697.10`）。
+- **比例天數（`Date.UTC()`）**：預設收折的「比例日期與例外」區塊（或選 `< 1 yr` 自動展開）支援中途到職／離職（*finiquito*）以 `Date.UTC()` 計算全年實際工作天數比例，免疫 DST ±1 天誤差。
+- **雙導流與輸出**：`#moreApps` 只放「？」彈窗底部；`#share` 依 R053 放「？」彈窗頂端；主畫面提供 Copy Summary（含 `execCommand` 回退）、Print A4 PDF（`@media print` + `@media screen` 版 R105）、Sample／Reset（含 `popover="manual"` 3.6s Undo Toast）。
 
-## 預覽編號
+## 獨立唯讀評審團 2.1 驗收紀錄
+- **第一輪（87 / 100）**：指出手機 `390×844` `Calculator` 分頁結果卡落於摺線下方（P1），以及自訂天數/百分比格缺單位標記與桌機 4 欄按鈕換行不均（P2）。
+- **第二輪複驗（93 / 100，零 P0 / 零 P1，放行出廠）**：已於 `@media (max-width: 959px)` 將 `#heroCard` 置頂為緊湊即時結果條（`mobileCalc shRatio=1.13`）、補齊 `d` / `%` 虛線自訂格與對稱 2×2 操作列，並在最終微調 `.grid-2` `align-items: end` 對齊下拉選單後複跑全套硬防線通過。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 品質閘門實測紀錄
+- `node tools/icons.mjs`：PASS（產出 180 / 192 / 512 自訂行事曆太陽圖示 PNG）
+- `node tools/prepare-preview.mjs`：PASS（`v001`，建置 `offline.html`）
+- `node --test tools/verify.mjs`：19/19 PASS（涵蓋 `LAW_META`、`reviewDue`、Vacaciones Dignas 級距、30/15 UMA 2025–2026 免稅額、整數 centavos 守恆、`Date.UTC()` 比例天數、`es`+`en` 語系回退、18 語 `directory-names.json`、離線白名單與 SW 一致性）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs mx-aguinaldo-vac --strict`：PASS（0 error, 0 warn）
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-aguinaldo-vac`：PASS（8/8 gates）
+- 無頭 Edge 實機量測：`desktop 1280×800` `shRatio=1.09`、`mobile 390×844` `shRatio=1.13`（`headerH=44px`、0 小按鈕、0 水平溢位、0 console/pageerror）。
 
-## 歷史版本
+## GitHub 儲存庫、Pages 與公開目錄狀態
+- **本機 Git**：已初始化 `main` 分支並完成乾淨本機提交（`v001 · Beta`）。
+- **待辦（GH 單線解耦）**：**待 GH 發布員統一建倉（`peterkuo/mx-aguinaldo-vac`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="MX"`、`Beta` 標籤）**。
+- **預計 Pages 正式網址**：`https://peterkuo.github.io/mx-aguinaldo-vac/`
+- **Local 測試清單**：已透過 `catalog.mjs --add mx-aguinaldo-vac "MX Aguinaldo & Vacaciones"` 登記。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+## 公開清單 18 語系一句話自然簡介草稿（R040，附 Mexico 地區標示）
+- `en`: Calculate Mexico statutory Aguinaldo (min 15 days, 30 UMA exempt), Vacaciones Dignas (12+ days), and 25% Prima Vacacional offline.
+- `zh-TW`: 離線試算墨西哥法定年終獎金 Aguinaldo（30 UMA 免稅）、新制年假天數與 25% 休假津貼（僅適用墨西哥）。
+- `zh-CN`: 离线试算墨西哥法定年终奖金 Aguinaldo（30 UMA 免税）、新制年假天数与 25% 休假津贴（仅适用墨西哥）。
+- `ja`: メキシコ労働法に基づく賞与アギナルド（30 UMA非課税）・新有給休暇・25%休暇手当をオフライン試算。
+- `ko`: 멕시코 법정 아기날도(30 UMA 비과세), 신제 유급휴가(12일+) 및 25% 휴가수당을 오프라인으로 계산합니다.
+- `es`: Calcula en México el aguinaldo (mín. 15 días, exento 30 UMA), Vacaciones Dignas (12+ días) y prima vacacional del 25% sin conexión.
+- `pt`: Calcule offline benefícios trabalhistas do México: Aguinaldo (30 UMA isento), Vacaciones Dignas (12+ dias) e Prima de 25%.
+- `fr`: Calculez hors ligne l'aguinaldo (exonéré 30 UMA), les congés Vacaciones Dignas et la prime de 25 % au Mexique.
+- `de`: Berechnet offline mexikanisches Aguinaldo (30 UMA steuerfrei), Vacaciones Dignas (ab 12 Tagen) und 25 % Urlaubsgeld.
+- `it`: Calcola offline Aguinaldo (esente 30 UMA), ferie Vacaciones Dignas (12+ giorni) e indennità del 25% per il Messico.
+- `ru`: Офлайн-расчёт мексиканского агинальдо (льгота 30 UMA), отпуска Vacaciones Dignas (от 12 дней) и 25% отпускной премии.
+- `tr`: Meksika yasal Aguinaldo ikramiyesi (30 UMA vergisiz), Vacaciones Dignas yıllık izni ve %25 tatil primini çevrimdışı hesaplayın.
+- `ar`: احسب دون اتصال مكافأة نهاية العام (Aguinaldo) وإجازات Vacaciones Dignas وعلاوة 25% وفق قانون العمل المكسيكي.
+- `hi`: मेक्सिको के कानूनी Aguinaldo (30 UMA कर-मुक्त), Vacaciones Dignas अवकाश और 25% अवकाश भत्ते की ऑफ़लाइन गणना करें।
+- `bn`: মেক্সিকোর আইনি Aguinaldo (30 UMA করমুক্ত), Vacaciones Dignas ছুটি ও ২৫% ছুটি ভাতা অফলাইনে হিসাব করুন।
+- `id`: Hitung offline tunjangan Aguinaldo (bebas pajak 30 UMA), cuti Vacaciones Dignas (12+ hari), dan premi 25% khusus Meksiko.
+- `vi`: Tính ngoại tuyến thưởng Aguinaldo (miễn thuế 30 UMA), ngày phép Vacaciones Dignas và phụ cấp 25% theo luật Mexico.
+- `th`: คำนวณโบนัส Aguinaldo (ยกเว้นภาษี 30 UMA) วันลาพักร้อน Vacaciones Dignas และเงินเพิ่ม 25% ของเม็กซิโกแบบออฟไลน์
 
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /mx-aguinaldo-vac/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 mx-aguinaldo-vac 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已知限制與下一步
+- 轉正式版（移除 `Beta`）前需補齊全 18 語系 UI（`locales.js`）與 5 角色 Persona QA。
+- 待 GH 發布員排隊建倉、推送、啟用 Pages 並投遞 `directory-queue`。

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-aguinaldo-vac — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Mexico statutory Aguinaldo (min 15 days, 30 UMA ISR-exempt), Vacaciones Dignas (12+ days LFT Art. 76), and 25% Prima Vacacional (15 UMA exempt) offline calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-aguinaldo-vac">
-  <meta property="og:description" content="mx-aguinaldo-vac — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-aguinaldo-vac</title>
+  <meta property="og:title" content="MX Aguinaldo &amp; Vacaciones">
+  <meta property="og:description" content="Calculate Mexico Aguinaldo, Vacaciones Dignas, Prima Vacacional &amp; ISR exemptions (2025–2026 UMA) offline.">
+  <title>MX Aguinaldo &amp; Vacaciones</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,21 +26,224 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">mx-aguinaldo-vac</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">MX Aguinaldo &amp; Vacaciones</strong>
+          <span class="region-badge" data-text="regionBadge">MX Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="printHeader" class="print-header" hidden>
+      <strong data-text="printHeading">Mexico Statutory Labor Benefits Summary (LFT)</strong>
+      <span data-text="printGenerated">Generated offline on device · Mexico (MX)</span>
+    </div>
+
+    <p id="lawReviewBanner" class="law-banner" role="status" hidden data-text="lawReviewWarn"></p>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tabCalc" type="button" role="tab" class="tab-btn" data-tab="calc" aria-selected="true" data-text="tabCalc">Calculator</button>
+      <button id="tabBreakdown" type="button" role="tab" class="tab-btn" data-tab="breakdown" aria-selected="false" data-text="tabBreakdown">Breakdown</button>
+      <button id="tabTable" type="button" role="tab" class="tab-btn" data-tab="table" aria-selected="false" data-text="tabTable">LFT Table</button>
+    </nav>
+
+    <div class="workspace" data-active-tab="calc">
+      <section id="panelInputs" class="card inputs-card tab-panel" data-panel="calc">
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryInput" class="label" data-text="salaryLabel">Base Salary (MXN)</label>
+            <div class="seg-mini" role="group" aria-label="Salary basis">
+              <button id="basisMonthly" type="button" class="mini-seg" data-basis="monthly" aria-pressed="true" data-text="basisMonthly">Monthly</button>
+              <button id="basisDaily" type="button" class="mini-seg" data-basis="daily" aria-pressed="false" data-text="basisDaily">Daily</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <button id="salaryDown" type="button" aria-label="Decrease salary">−</button>
+            <input id="salaryInput" type="number" inputmode="decimal" min="0" max="10000000" step="500" value="18000" size="1" dir="ltr">
+            <button id="salaryUp" type="button" aria-label="Increase salary">+</button>
+          </div>
+          <small id="salaryEquiv" class="muted num" dir="ltr"></small>
+          <div class="preset-row" role="group" aria-label="Salary presets">
+            <button type="button" class="preset-btn" data-salary-preset="10000">$10k</button>
+            <button type="button" class="preset-btn" data-salary-preset="18000">$18k</button>
+            <button type="button" class="preset-btn" data-salary-preset="30000">$30k</button>
+            <button type="button" class="preset-btn" data-salary-preset="50000">$50k</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="umaYearSelect" class="label" data-text="umaLabel">UMA Fiscal Year (INEGI)</label>
+            <select id="umaYearSelect">
+              <option value="2026" data-text="uma2026">2026 ($117.31/d)</option>
+              <option value="2025" data-text="uma2025">2025 ($113.14/d)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="yearsSelect" class="label" data-text="yearsLabel">Completed Years of Service</label>
+            <select id="yearsSelect"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="aguiDaysLabel">Aguinaldo Days (LFT Art. 87 min 15 d)</span>
+          <div class="chip-grid" role="group">
+            <button type="button" class="chip-btn" data-agui="15" aria-pressed="true" data-text="agui15">15 d (Law)</button>
+            <button type="button" class="chip-btn" data-agui="20" aria-pressed="false" data-text="agui20">20 d</button>
+            <button type="button" class="chip-btn" data-agui="30" aria-pressed="false" data-text="agui30">30 d</button>
+            <label class="custom-chip">
+              <span class="sr-only" data-text="aguiCustomLabel">Custom days</span>
+              <input id="aguiCustomInput" type="number" inputmode="decimal" min="1" max="365" step="1" value="15" size="1" dir="ltr" aria-label="Aguinaldo days">
+              <span class="chip-unit" aria-hidden="true">d</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="primaLabel">Prima Vacacional % (LFT Art. 80 min 25%)</span>
+          <div class="chip-grid" role="group">
+            <button type="button" class="chip-btn" data-prima="25" aria-pressed="true" data-text="prima25">25% (Law)</button>
+            <button type="button" class="chip-btn" data-prima="50" aria-pressed="false" data-text="prima50">50%</button>
+            <button type="button" class="chip-btn" data-prima="100" aria-pressed="false" data-text="prima100">100%</button>
+            <label class="custom-chip">
+              <span class="sr-only" data-text="primaLabel">Prima Vacacional %</span>
+              <input id="primaCustomInput" type="number" inputmode="decimal" min="0" max="200" step="5" value="25" size="1" dir="ltr" aria-label="Prima Vacacional %">
+              <span class="chip-unit" aria-hidden="true">%</span>
+            </label>
+          </div>
+        </div>
+
+        <details id="advancedDates" class="advanced-box">
+          <summary data-text="advancedToggle">Proportional Dates &amp; Exceptions</summary>
+          <div class="advanced-body">
+            <label class="check-row">
+              <input id="propToggle" type="checkbox">
+              <span data-text="propEnable">Compute proportional period (mid-year hire / finiquito)</span>
+            </label>
+            <div id="propDateFields" class="grid-2" hidden>
+              <div class="field">
+                <label for="startDateInput" class="label" data-text="startDateLabel">Start date in year</label>
+                <input id="startDateInput" type="date" size="1" dir="ltr" value="2026-01-01">
+              </div>
+              <div class="field">
+                <label for="endDateInput" class="label" data-text="endDateLabel">Cutoff date in year</label>
+                <input id="endDateInput" type="date" size="1" dir="ltr" value="2026-12-31">
+              </div>
+              <small id="propDaysNote" class="muted num span-2" dir="ltr"></small>
+            </div>
+          </div>
+        </details>
+
+        <div class="action-row">
+          <button id="copySummary" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span data-text="printBtn">Print / A4 PDF</span>
+          </button>
+          <button id="sampleBtn" type="button" class="btn-ghost" data-text="sampleBtn">Sample</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+        </div>
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+
+      <div class="right-col">
+        <section id="heroCard" class="card hero-card tab-panel" data-panel="calc breakdown" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Total Annual Statutory Bonuses</span>
+            <span id="statusPill" class="status-pill" dir="ltr">UMA 2026 ($117.31/day)</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" dir="ltr">$0.00 MXN</output>
+          </div>
+          <div id="heroSub" class="sub-metric num" dir="ltr"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <span class="kpi-title" data-text="kpiAguinaldo">Aguinaldo</span>
+              <strong id="kpiAguiVal" class="num" dir="ltr">$0.00</strong>
+              <small id="kpiAguiSub" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-title" data-text="kpiVacDays">Vacation Days</span>
+              <strong id="kpiVacVal" class="num accent-text" dir="ltr">0 d</strong>
+              <small id="kpiVacSub" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-title" data-text="kpiPrima">Prima Vacacional</span>
+              <strong id="kpiPrimaVal" class="num" dir="ltr">$0.00</strong>
+              <small id="kpiPrimaSub" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-title" data-text="kpiTaxable">ISR Taxable Base</span>
+              <strong id="kpiTaxVal" class="num warn-text" dir="ltr">$0.00</strong>
+              <small id="kpiTaxSub" class="muted num" dir="ltr"></small>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelBreakdown" class="breakdown-pair tab-panel" data-panel="breakdown">
+          <article class="card bd-card">
+            <div class="bd-head">
+              <h2 data-text="cardAguiTitle">Aguinaldo (Christmas Bonus)</h2>
+              <small id="aguiRuleSub" class="muted"></small>
+            </div>
+            <dl class="bd-list num">
+              <div><dt data-text="rowGross">Gross amount</dt><dd id="aguiGross" dir="ltr">$0.00</dd></div>
+              <div><dt data-text="rowExempt">ISR-exempt (LISR Art. 93 XIV)</dt><dd id="aguiExempt" class="accent-text" dir="ltr">$0.00</dd></div>
+              <div><dt data-text="rowTaxable">ISR-taxable portion</dt><dd id="aguiTaxable" class="warn-text" dir="ltr">$0.00</dd></div>
+            </dl>
+          </article>
+
+          <article class="card bd-card">
+            <div class="bd-head">
+              <h2 data-text="cardVacTitle">Vacaciones Dignas &amp; Prima</h2>
+              <small id="vacRuleSub" class="muted"></small>
+            </div>
+            <dl class="bd-list num">
+              <div><dt data-text="rowVacDays">Statutory vacation days</dt><dd id="vacDaysVal" dir="ltr">0 d</dd></div>
+              <div><dt data-text="rowVacPay">Leave salary value (paid on leave)</dt><dd id="vacPayVal" dir="ltr">$0.00</dd></div>
+              <div><dt id="primaRowLabel">Prima vacacional (25%)</dt><dd id="primaGrossVal" dir="ltr">$0.00</dd></div>
+              <div><dt data-text="rowExempt">ISR-exempt (LISR Art. 93 XIV)</dt><dd id="primaExemptVal" class="accent-text" dir="ltr">$0.00</dd></div>
+              <div><dt data-text="rowTaxable">ISR-taxable portion</dt><dd id="primaTaxableVal" class="warn-text" dir="ltr">$0.00</dd></div>
+            </dl>
+          </article>
+        </section>
+
+        <section id="panelTable" class="card table-card tab-panel" data-panel="table">
+          <div class="table-head">
+            <h2 data-text="tableTitle">Vacaciones Dignas Seniority Table (LFT Art. 76)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="lft-table">
+              <thead>
+                <tr>
+                  <th data-text="tableColYears">Years of service</th>
+                  <th class="num" data-text="tableColDays">Vacation days</th>
+                  <th class="num" data-text="tableColPrima">Prima 25% (equiv. days)</th>
+                </tr>
+              </thead>
+              <tbody id="lftTableBody"></tbody>
+            </table>
+          </div>
+          <p class="table-note" data-text="tableNote"></p>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; LFT Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
@@ -47,6 +251,18 @@
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Mexico Legal &amp; Tax Basis (2025–2026)</h3>
+      <p data-text="rulesLftNote"></p>
+      <p data-text="rulesIsrNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -77,6 +293,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" data-text="undo" hidden>Undo</button>
+  </div>
 </body>
 </html>
