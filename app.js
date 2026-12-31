@@ -171,8 +171,16 @@ function syncInputsFromState() {
   if (document.activeElement !== primaEl) primaEl.value = String(state.primaPct);
   el('propToggle').checked = state.proportional;
   el('propDateFields').hidden = !state.proportional;
-  el('startDateInput').value = state.startDate;
-  el('endDateInput').value = state.endDate;
+  const yearStart = `${state.umaYear}-01-01`;
+  const yearEnd = `${state.umaYear}-12-31`;
+  const sInput = el('startDateInput');
+  const eInput = el('endDateInput');
+  sInput.min = yearStart;
+  sInput.max = yearEnd;
+  eInput.min = yearStart;
+  eInput.max = yearEnd;
+  sInput.value = state.startDate;
+  eInput.value = state.endDate;
 }
 
 function render() {
@@ -202,6 +210,33 @@ function render() {
   }
 
   syncInputsFromState();
+
+  const dateErrEl = el('propDateError');
+  const copyBtn = el('copySummary');
+  const printBtn = el('printBtn');
+  if (dateErrEl) dateErrEl.hidden = res.ok !== false;
+  if (copyBtn) copyBtn.disabled = res.ok === false;
+  if (printBtn) printBtn.disabled = res.ok === false;
+
+  if (res.ok === false) {
+    el('propDaysNote').textContent = '';
+    el('statusPill').textContent = t.statusPill
+      .replaceAll('{year}', String(state.umaYear))
+      .replaceAll('{uma}', '$' + (res.umaDailyCentavos / 100).toFixed(2));
+    for (const id of ['heroOutput', 'kpiAguiVal', 'kpiVacVal', 'kpiPrimaVal', 'kpiTaxVal',
+      'aguiGross', 'aguiExempt', 'aguiTaxable', 'vacDaysVal', 'vacPayVal',
+      'primaGrossVal', 'primaExemptVal', 'primaTaxableVal']) {
+      el(id).textContent = '—';
+    }
+    el('heroSub').textContent = '';
+    el('kpiAguiSub').textContent = '';
+    el('kpiVacSub').textContent = '';
+    el('kpiPrimaSub').textContent = '';
+    el('kpiTaxSub').textContent = '';
+    el('salaryEquiv').textContent = '';
+    renderLftTable(t, state.yearsService);
+    return;
+  }
 
   el('salaryEquiv').textContent = t.salaryEquiv
     .replaceAll('{daily}', formatMxnCompact(res.dailyCentavos))
@@ -291,24 +326,25 @@ for (const btn of document.querySelectorAll('.tab-btn')) {
 // Salary basis & input
 el('basisMonthly').onclick = () => {
   if (state.salaryBasis === 'monthly') return;
-  commitChange({ salaryBasis: 'monthly', salaryCentavos: state.salaryCentavos * 30 });
+  commitChange({ salaryBasis: 'monthly', salaryCentavos: state.exactMonthly ?? state.salaryCentavos * 30 });
 };
 el('basisDaily').onclick = () => {
   if (state.salaryBasis === 'daily') return;
-  commitChange({ salaryBasis: 'daily', salaryCentavos: Math.round(state.salaryCentavos / 30) });
+  commitChange({ salaryBasis: 'daily', exactMonthly: state.salaryCentavos, salaryCentavos: Math.round(state.salaryCentavos / 30) });
 };
 el('salaryInput').oninput = e => {
   const mxn = Number(e.target.value);
   if (!Number.isFinite(mxn) || mxn < 0) return;
-  commitChange({ salaryCentavos: mxnToCentavos(mxn, state.salaryCentavos) });
+  commitChange({ exactMonthly: null, salaryCentavos: mxnToCentavos(mxn, state.salaryCentavos) });
 };
+el('salaryInput').onblur = () => syncInputsFromState();
 el('salaryDown').onclick = () => {
   const step = state.salaryBasis === 'daily' ? 5000 : 100000;
-  commitChange({ salaryCentavos: Math.max(0, state.salaryCentavos - step) });
+  commitChange({ exactMonthly: null, salaryCentavos: Math.max(0, state.salaryCentavos - step) });
 };
 el('salaryUp').onclick = () => {
   const step = state.salaryBasis === 'daily' ? 5000 : 100000;
-  commitChange({ salaryCentavos: state.salaryCentavos + step });
+  commitChange({ exactMonthly: null, salaryCentavos: state.salaryCentavos + step });
 };
 
 for (const btn of document.querySelectorAll('[data-salary-preset]')) {
@@ -317,7 +353,7 @@ for (const btn of document.querySelectorAll('[data-salary-preset]')) {
     const centavos = state.salaryBasis === 'daily'
       ? Math.round((monthlyMxn * 100) / 30)
       : monthlyMxn * 100;
-    commitChange({ salaryCentavos: centavos });
+    commitChange({ exactMonthly: null, salaryCentavos: centavos });
   };
 }
 
@@ -347,6 +383,7 @@ el('aguiCustomInput').oninput = e => {
   const val = Number(e.target.value);
   if (Number.isFinite(val) && val >= 1) commitChange({ aguinaldoDays: val });
 };
+el('aguiCustomInput').onblur = () => syncInputsFromState();
 
 for (const btn of document.querySelectorAll('[data-prima]')) {
   btn.onclick = () => commitChange({ primaPct: Number(btn.dataset.prima) });
@@ -355,6 +392,7 @@ el('primaCustomInput').oninput = e => {
   const val = Number(e.target.value);
   if (Number.isFinite(val) && val >= 0) commitChange({ primaPct: val });
 };
+el('primaCustomInput').onblur = () => syncInputsFromState();
 
 el('propToggle').onchange = e => commitChange({ proportional: e.target.checked });
 el('startDateInput').onchange = e => commitChange({ startDate: e.target.value });
@@ -388,6 +426,7 @@ async function copyTextWithFallback(text, okMsg, failMsg) {
 el('copySummary').onclick = () => {
   const t = messages[currentLang()];
   const res = calculateBenefits(state);
+  if (res.ok === false) return;
   const yrLabel = state.yearsService === 0 ? t.yearsZeroOpt : String(state.yearsService);
   const summary = t.summaryTemplate
     .replaceAll('{year}', String(state.umaYear))

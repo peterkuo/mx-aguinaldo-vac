@@ -1,6 +1,6 @@
 # mx-aguinaldo-vac 專案知識庫
 
-> 最後壓縮日期：2026-12-28
+> 最後壓縮日期：2027-01-01
 > 本檔為 `mx-aguinaldo-vac` 專案專屬知識（純標準 Markdown、隨專案 Git 保存；壓縮後 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -16,7 +16,7 @@
 
 ### 🏛️ 不可動憲法原則
 - **(A) 類墨西哥硬法規限定**：明確標註 `data-region="MX"` 與雙錨點免責三要素；所有金額以整數 centavos 計算、所有日期計算採 `Date.UTC()`。
-- **跨年度開放原則（R130）**：`calc.js` 導出標準 `LAW_META`，超過 `reviewDue`（`2027-02-01`）時僅顯示低調黃色警示條提醒核對最新 INEGI UMA 公告，仍保持開放試算。
+- **跨年度開放原則（R130）**：`calc.js` 導出標準 `LAW_META`，超過 `reviewDue`（`2027-01-15`，對齊 `docs/LAW-SPEC.md`）時僅顯示低調黃色警示條提醒核對最新 INEGI UMA 公告，仍保持開放試算。
 
 ### 🗣️ 真人關鍵原話摘錄
 - `2026-12-27`：「真人比評審團更貴。減少真人的介入」——出廠前須在 AI 內部完成「硬防線全綠 ⇄ 獨立唯讀評審團 2.1 雙端截圖打分（≥ 90 分且零 P0/P1）」閉環。
@@ -41,4 +41,6 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- （v001 Beta 初版已完成初次壓縮，無待處理項目）
+- `2027-01-01`｜A 軌 `calculator-kit` 同位取代（`v002`）：`calc.js` 改為極薄單引擎轉接器，所有金額／免稅／年資／日期區間改由 `tools/calculator-kit/descriptor.json` 編譯之 `calc-kit.js` + `calc-descriptor.js` 以 `BigInt HALF_UP` 執行，消除舊版 `Math.round` IEEE-754 半數捨入誤差（例如 `228755 * 33.3`、`178375 * 22.9`）與反轉日期靜默歸零問題。
+- `2027-01-01`｜修復 `MX-AGUINALDO-VAC-P2-001`：切換 Monthly → Daily 檢視日薪時保留 `exactMonthly`（存於 `mx-aguinaldo-vac.state.v1` 且驗證一致），切回 Monthly 精準還原不失真，手動編輯／微調／預設鍵會清除。
+- `2027-01-01`｜`style.css` R202 列印防護：將 `[hidden] { display: none !important; }` 移出 `@media screen` 並在 `@media print` 頂端保留（僅 `#printHeader` 顯式覆寫），達 `stability-lint --strict` 0 error / 0 warn。

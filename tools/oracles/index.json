@@ -1,0 +1,674 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "mx-aguinaldo-vac",
+  "cases": [
+    {
+      "id": "MX-LAW-CASE-1-AGUI-500-FULL-YEAR",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2",
+        "LFT-Art-87",
+        "LISR-Art-93-XIV"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "500.00",
+        "yearsService": "1",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false,
+        "periodMode": "days",
+        "daysWorked": "365"
+      },
+      "expected": {
+        "umaDailyCentavos": "11731",
+        "aguinaldoGrossCentavos": "750000",
+        "aguinaldoExemptCapCentavos": "351930",
+        "aguinaldoExemptCentavos": "351930",
+        "aguinaldoTaxableCentavos": "398070",
+        "annualStatutoryDays": "12",
+        "primaGrossCentavos": "150000",
+        "primaTaxableCentavos": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: Daily MXN 500.00 * 15 days * (365 / 365) = MXN 7,500.00 (750,000 centavos).",
+        "2026 UMA = MXN 117.31/day -> 30 UMA exempt cap = MXN 3,519.30 (351,930 centavos).",
+        "Taxable aguinaldo = 750,000 - 351,930 = 398,070 centavos (MXN 3,980.70).",
+        "Year 1 Vacaciones = 12 days -> Prima 25% = 500 * 12 * 0.25 = MXN 1,500.00 <= 15 UMA (MXN 1,759.65) -> taxable = 0."
+      ]
+    },
+    {
+      "id": "MX-LAW-CASE-2-AGUI-200-BELOW-EXEMPT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S2",
+        "LISR-Art-93-XIV"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "200.00",
+        "yearsService": "1",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false,
+        "periodMode": "days",
+        "daysWorked": "365"
+      },
+      "expected": {
+        "aguinaldoGrossCentavos": "300000",
+        "aguinaldoExemptCentavos": "300000",
+        "aguinaldoTaxableCentavos": "0",
+        "primaGrossCentavos": "60000",
+        "primaExemptCentavos": "60000",
+        "primaTaxableCentavos": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: Daily MXN 200.00 * 15 = MXN 3,000.00 (300,000 centavos).",
+        "300,000 <= 351,930 (30 UMA) -> exempt = 300,000, taxable = 0.",
+        "Prima = 200 * 12 * 0.25 = MXN 600.00 <= 175,965 (15 UMA) -> taxable = 0."
+      ]
+    },
+    {
+      "id": "MX-LAW-CASE-3-AGUI-500-HALF-YEAR-182P5",
+      "kind": "proportional",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2",
+        "LFT-Art-87"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "500.00",
+        "yearsService": "1",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": true,
+        "periodMode": "days",
+        "daysWorked": "182.5"
+      },
+      "expected": {
+        "daysWorkedTenths": "1825",
+        "aguinaldoGrossCentavos": "375000",
+        "aguinaldoExemptCentavos": "351930",
+        "aguinaldoTaxableCentavos": "23070"
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: Daily MXN 500.00 * 15 * (182.5 / 365) = 500 * 15 * 0.5 = MXN 3,750.00 (375,000 centavos).",
+        "2026 30 UMA exempt = 351,930 centavos (MXN 3,519.30).",
+        "Taxable = 375,000 - 351,930 = 23,070 centavos (MXN 230.70)."
+      ]
+    },
+    {
+      "id": "MX-LAW-CASE-4-PRIMA-YR1-BELOW-EXEMPT",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2",
+        "LFT-Art-76",
+        "LFT-Art-80"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "500.00",
+        "yearsService": "1",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "annualStatutoryDays": "12",
+        "vacationPayCentavos": "600000",
+        "primaGrossCentavos": "150000",
+        "primaExemptCapCentavos": "175965",
+        "primaExemptCentavos": "150000",
+        "primaTaxableCentavos": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: Yr 1 = 12 vacation days (LFT Art. 76).",
+        "Vacation pay = 12 * 500 = MXN 6,000.00 (600,000 centavos).",
+        "Prima 25% = 6,000 * 0.25 = MXN 1,500.00 <= 15 UMA (MXN 1,759.65) -> taxable = 0."
+      ]
+    },
+    {
+      "id": "MX-LAW-CASE-5-PRIMA-YR5-ABOVE-EXEMPT",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "docs/LAW-SPEC.md#S2",
+        "LFT-Art-76",
+        "LFT-Art-80",
+        "LISR-Art-93-XIV"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "1000.00",
+        "yearsService": "5",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "annualStatutoryDays": "20",
+        "vacationPayCentavos": "2000000",
+        "primaGrossCentavos": "500000",
+        "primaExemptCapCentavos": "175965",
+        "primaExemptCentavos": "175965",
+        "primaTaxableCentavos": "324035"
+      },
+      "derivation": [
+        "LAW-SPEC Case 5: Yr 5 = 20 vacation days (LFT Art. 76).",
+        "Vacation pay = 20 * 1,000 = MXN 20,000.00 (2,000,000 centavos).",
+        "Prima 25% = MXN 5,000.00 (500,000 centavos).",
+        "15 UMA exempt = MXN 1,759.65 (175,965 centavos) -> taxable = 500,000 - 175,965 = 324,035 centavos (MXN 3,240.35)."
+      ]
+    },
+    {
+      "id": "MX-2025-UMA-CAPS-CHECK",
+      "kind": "rule-period",
+      "origin": "official-example",
+      "ruleVersion": "mx-uma-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "INEGI-UMA-2025",
+        "LISR-Art-93-XIV"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "200.00",
+        "yearsService": "1",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "umaYear": "2025",
+        "umaDailyCentavos": "11314",
+        "aguinaldoExemptCapCentavos": "339420",
+        "primaExemptCapCentavos": "169710",
+        "aguinaldoGrossCentavos": "300000",
+        "aguinaldoTaxableCentavos": "0",
+        "primaGrossCentavos": "60000",
+        "primaTaxableCentavos": "0"
+      },
+      "derivation": [
+        "2025 INEGI UMA (eff. 2025-02-01..2026-01-31) = MXN 113.14/day (11,314 centavos).",
+        "30 UMA = 30 * 11,314 = 339,420 centavos (MXN 3,394.20); 15 UMA = 15 * 11,314 = 169,710 centavos (MXN 1,697.10).",
+        "Aguinaldo MXN 3,000 <= 3,394.20 -> taxable 0; Prima MXN 600 <= 1,697.10 -> taxable 0."
+      ]
+    },
+    {
+      "id": "MX-2026-DEFAULT-18K-3YR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LFT-Art-76",
+        "LFT-Art-80",
+        "LFT-Art-87",
+        "LISR-Art-93-XIV"
+      ],
+      "input": {
+        "salaryBasis": "monthly",
+        "salaryMxn": "18000.00",
+        "yearsService": "3",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "dailyCentavos": "60000",
+        "monthlyCentavos": "1800000",
+        "aguinaldoGrossCentavos": "900000",
+        "aguinaldoExemptCentavos": "351930",
+        "aguinaldoTaxableCentavos": "548070",
+        "annualStatutoryDays": "16",
+        "vacationPayCentavos": "960000",
+        "primaGrossCentavos": "240000",
+        "primaExemptCentavos": "175965",
+        "primaTaxableCentavos": "64035",
+        "extraGrossCentavos": "1140000",
+        "extraExemptCentavos": "527895",
+        "extraTaxableCentavos": "612105"
+      },
+      "derivation": [
+        "Monthly MXN 18,000 / 30 = MXN 600.00/day.",
+        "Aguinaldo: 15 * 600 = MXN 9,000.00; exempt = 3,519.30; taxable = 5,480.70.",
+        "Yr 3 = 16 vacation days -> pay value = MXN 9,600.00 -> Prima 25% = MXN 2,400.00; exempt = 1,759.65; taxable = 640.35.",
+        "Totals: gross = 11,400.00; exempt = 5,278.95; taxable = 6,121.05."
+      ]
+    },
+    {
+      "id": "MX-PROP-DATE-SPAN-2026-H2",
+      "kind": "proportional",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LFT-Art-87",
+        "LFT-Art-76"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "500.00",
+        "yearsService": "0",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": true,
+        "periodMode": "dates",
+        "startDate": "2026-07-01",
+        "endDate": "2026-12-31"
+      },
+      "expected": {
+        "daysWorked": "184",
+        "daysInYear": "365",
+        "aguinaldoGrossCentavos": "378082",
+        "aguinaldoExemptCentavos": "351930",
+        "aguinaldoTaxableCentavos": "26152",
+        "effectiveVacDaysHundredths": "605",
+        "vacationPayCentavos": "302466",
+        "primaGrossCentavos": "75617"
+      },
+      "derivation": [
+        "UTC inclusive span 2026-07-01 to 2026-12-31 = 31+31+30+31+30+31 = 184 days / 365.",
+        "Aguinaldo = round_half_up(50000 * 15 * 184 / 365) = round_half_up(138,000,000 / 365) = 378,082 centavos.",
+        "Taxable aguinaldo = 378,082 - 351,930 = 26,152 centavos.",
+        "First-year proportional vacation = round_half_up(12 * 100 * 184 / 365) = round_half_up(220,800 / 365) = 605 hundredths (6.05 d).",
+        "Vacation pay = round_half_up(50000 * 12 * 184 / 365) = round_half_up(110,400,000 / 365) = 302,466 centavos.",
+        "Prima 25% = round_half_up(302,466 * 25 / 100) = round_half_up(75,616.5) = 75,617 centavos."
+      ]
+    },
+    {
+      "id": "MX-SENIORITY-BRACKET-JUMP-11YR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LFT-Art-76"
+      ],
+      "input": {
+        "salaryBasis": "daily",
+        "salaryMxn": "600.00",
+        "yearsService": "11",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "annualStatutoryDays": "24",
+        "vacationPayCentavos": "1440000",
+        "primaGrossCentavos": "360000",
+        "primaTaxableCentavos": "184035"
+      },
+      "derivation": [
+        "LFT Art. 76: Years 6–10 = 22 days; Years 11–15 = 24 days.",
+        "Vacation pay = 24 * 600 = MXN 14,400.00 -> Prima 25% = MXN 3,600.00.",
+        "Taxable prima = 360,000 - 175,965 = 184,035 centavos (MXN 1,840.35)."
+      ]
+    },
+    {
+      "id": "MX-ZERO-SALARY-GUARD",
+      "kind": "edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-uma-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LFT-Art-87",
+        "LFT-Art-80"
+      ],
+      "input": {
+        "salaryBasis": "monthly",
+        "salaryMxn": "0.00",
+        "yearsService": "3",
+        "aguinaldoDays": "15",
+        "primaPct": "25",
+        "proportional": false
+      },
+      "expected": {
+        "dailyCentavos": "0",
+        "aguinaldoGrossCentavos": "0",
+        "primaGrossCentavos": "0",
+        "extraGrossCentavos": "0",
+        "extraTaxableCentavos": "0"
+      },
+      "derivation": [
+        "Zero base salary yields zero Aguinaldo, zero Prima Vacacional, and zero taxable base."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "MX-AMOUNT-001: Non-negative MXN with 2 decimal centavos, dot decimal, strict comma grouping up to $10,000,000.00",
+      "digits": 2,
+      "decimal": ".",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000",
+      "grouped": [
+        "18,000.00",
+        1800000
+      ],
+      "extra": [
+        [
+          "1,23",
+          null
+        ],
+        [
+          "1.234",
+          null
+        ],
+        [
+          "10000000.00",
+          1000000000
+        ],
+        [
+          "10000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "salaryField": {
+        "basis": "MX-FIELD-SALARY-001: Invalid salaryMxn retracts extraGrossCentavos and recovers cleanly",
+        "field": "salaryMxn",
+        "outputId": "extraGrossCentavos",
+        "valid": [
+          "18000.00",
+          1140000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.234",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "18000.00",
+            1140000
+          ]
+        ]
+      },
+      "aguinaldoDaysField": {
+        "basis": "MX-FIELD-AGUI-DAYS-001: Aguinaldo days accept 1.0..365.0 in tenths and retract invalid values",
+        "field": "aguinaldoDays",
+        "outputId": "aguinaldoGrossCentavos",
+        "valid": [
+          "15",
+          900000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "0.5",
+            null
+          ],
+          [
+            "15.25",
+            null
+          ],
+          [
+            "365.1",
+            null
+          ],
+          [
+            "1",
+            60000
+          ],
+          [
+            "30",
+            1800000
+          ]
+        ]
+      },
+      "primaPctField": {
+        "basis": "MX-FIELD-PRIMA-PCT-001: Prima vacacional % accepts 0.0..200.0 in tenths and retracts invalid values",
+        "field": "primaPct",
+        "outputId": "primaGrossCentavos",
+        "valid": [
+          "25",
+          240000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "25.25",
+            null
+          ],
+          [
+            "200.1",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "50",
+            480000
+          ]
+        ]
+      },
+      "proportionalEndDateField": {
+        "basis": "MX-FIELD-PROP-DATE-001: Proportional UTC date span rejects reversed and nonexistent dates",
+        "field": "endDate",
+        "outputId": "aguinaldoGrossCentavos",
+        "valid": [
+          {
+            "proportional": true,
+            "periodMode": "dates",
+            "startDate": "2026-07-01",
+            "endDate": "2026-12-31",
+            "salaryBasis": "daily",
+            "salaryMxn": "500.00"
+          },
+          378082
+        ],
+        "cases": [
+          [
+            {
+              "proportional": true,
+              "periodMode": "dates",
+              "startDate": "2026-07-01",
+              "endDate": "2026-06-30",
+              "salaryBasis": "daily",
+              "salaryMxn": "500.00"
+            },
+            null
+          ],
+          [
+            {
+              "proportional": true,
+              "periodMode": "dates",
+              "startDate": "2026-07-01",
+              "endDate": "2026-02-29",
+              "salaryBasis": "daily",
+              "salaryMxn": "500.00"
+            },
+            null
+          ],
+          [
+            {
+              "proportional": true,
+              "periodMode": "dates",
+              "startDate": "2026-07-01",
+              "endDate": "2026-07-01",
+              "salaryBasis": "daily",
+              "salaryMxn": "500.00"
+            },
+            2055
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "aguinaldoExemptCap2026": {
+        "basis": "MX-LISR-93-XIV-30UMA-2026: Exact threshold at MXN 3,519.30 (daily $234.62 * 15d)",
+        "field": "salaryMxn",
+        "outputId": "aguinaldoTaxableCentavos",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "234.61",
+            "aguinaldoDays": "15"
+          },
+          0
+        ],
+        "at": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "234.62",
+            "aguinaldoDays": "15"
+          },
+          0
+        ],
+        "after": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "234.63",
+            "aguinaldoDays": "15"
+          },
+          15
+        ]
+      },
+      "primaExemptCap2026": {
+        "basis": "MX-LISR-93-XIV-15UMA-2026: Exact threshold at MXN 1,759.65 (Yr 1 12d * 25% = 3d * $586.55)",
+        "field": "salaryMxn",
+        "outputId": "primaTaxableCentavos",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "586.54",
+            "yearsService": "1",
+            "primaPct": "25"
+          },
+          0
+        ],
+        "at": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "586.55",
+            "yearsService": "1",
+            "primaPct": "25"
+          },
+          0
+        ],
+        "after": [
+          {
+            "salaryBasis": "daily",
+            "salaryMxn": "586.56",
+            "yearsService": "1",
+            "primaPct": "25"
+          },
+          3
+        ]
+      },
+      "vacacionesSeniorityStep6": {
+        "basis": "MX-LFT-76-YR6-STEP: Vacaciones Dignas jumps from 20d (Yr 5) to 22d (Yrs 6-10)",
+        "field": "yearsService",
+        "outputId": "annualStatutoryDays",
+        "before": [
+          "5",
+          20
+        ],
+        "at": [
+          "6",
+          22
+        ],
+        "after": [
+          "7",
+          22
+        ]
+      },
+      "vacacionesSeniorityStep11": {
+        "basis": "MX-LFT-76-YR11-STEP: Vacaciones Dignas jumps from 22d (Yrs 6-10) to 24d (Yrs 11-15)",
+        "field": "yearsService",
+        "outputId": "annualStatutoryDays",
+        "before": [
+          "10",
+          22
+        ],
+        "at": [
+          "11",
+          24
+        ],
+        "after": [
+          "12",
+          24
+        ]
+      },
+      "umaEffectiveDate2026": {
+        "basis": "MX-INEGI-UMA-EFF-2026-02-01: RuleSet transitions strictly at 2026-02-01 from 2025 ($3,394.20) to 2026 ($3,519.30)",
+        "field": "evaluationDate",
+        "outputId": "aguinaldoExemptCapCentavos",
+        "before": [
+          {
+            "evaluationDate": "2026-01-31"
+          },
+          339420
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-02-01"
+          },
+          351930
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-02-02"
+          },
+          351930
+        ]
+      }
+    }
+  }
+}

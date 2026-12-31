@@ -11,7 +11,7 @@
   - `#language` 收折於「？」說明彈窗頂端，不置於 `<header>`（維持手機頂列單行 ≤ 56px）。
   - `tools/directory-names.json` 已填齊全 18 語系簡短名稱並附墨西哥地區標示；摘除 `Beta` 轉正式版前必補齊全 18 語系 UI 與 5 角色 Persona QA。
 - **法規常數與免責（R130 / R196）**：
-  - `calc.js` 導出標準 `LAW_META`（`region: 'MX'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-02-01'`、`reviewDue: '2027-02-01'`、`authority`、`officialUrl`）與 `isLawReviewDue()`；跨過 `reviewDue` 顯示低調黃色警示條 `#lawReviewBanner`，同時保持試算開放。
+  - `calc.js` 導出標準 `LAW_META`（`region: 'MX'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-02-01'`、`reviewDue: '2027-01-15'`、`authority`、`officialUrl`、`timeZone: 'America/Mexico_City'`）與 `isLawReviewDue()`；跨過 `reviewDue` 顯示低調黃色警示條 `#lawReviewBanner`，同時保持試算開放。
   - 所有金額運算一律以整數 centavos（1 MXN = 100 centavos）計算，日期天數一律採用 `Date.UTC()` 避免 DST ±1 天誤差。
   - 結果區旁與「？」說明彈窗皆齊備免責三要素（僅供本機試算參考／非正式法律或稅務意見／法規年度與主管機關來源）。
 - **雙導流規則（R110 / R053）**：

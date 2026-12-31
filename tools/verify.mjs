@@ -468,3 +468,106 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('calculator-kit single-engine parity, reviewDue 2027-01-15, P2-001 exactMonthly, and date guards', () => {
+  const ck = createRequire(import.meta.url)('../calc-kit.js');
+  const desc = createRequire(import.meta.url)('../calc-descriptor.js');
+  const oracles = JSON.parse(read('tools/oracles/index.json'));
+  const engine = ck.createCalculatorEngine(desc);
+
+  // Strict LAW-SPEC reviewDue (never extended beyond 2027-01-15)
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-14T00:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-15T00:00:00Z')), true);
+
+  // All independent Oracle cases match compiled engine directly
+  for (const oc of oracles.cases) {
+    const res = engine.evaluate(oc.input, { evaluationDate: oc.evaluationDate });
+    assert.equal(res.actionsAllowed, true, oc.id);
+    for (const [k, v] of Object.entries(oc.expected)) {
+      const got = typeof res.snapshot.outputs[k] === 'bigint'
+        ? res.snapshot.outputs[k].toString()
+        : res.snapshot.outputs[k];
+      assert.equal(got, v, `${oc.id} ${k}`);
+    }
+  }
+
+  // MX-AGUINALDO-VAC-P2-001: 18001 and 18000 monthly <-> daily round-trip preserves exactMonthly
+  for (const monthlyMxn of [18001, 18000]) {
+    const baseCentavos = monthlyMxn * 100;
+    let st = calc.normalizeConfig({ salaryBasis: 'monthly', salaryCentavos: baseCentavos });
+    for (let round = 0; round < 2; round++) {
+      const baseRes = calc.calculateBenefits(st);
+      st = calc.normalizeConfig({
+        ...st,
+        salaryBasis: 'daily',
+        exactMonthly: st.salaryCentavos,
+        salaryCentavos: Math.round(st.salaryCentavos / 30)
+      });
+      const dailyRes = calc.calculateBenefits(st);
+      assert.equal(dailyRes.monthlyCentavos, baseCentavos);
+      assert.equal(dailyRes.totals.extraGrossCentavos, baseRes.totals.extraGrossCentavos);
+      st = calc.normalizeConfig({
+        ...st,
+        salaryBasis: 'monthly',
+        salaryCentavos: st.exactMonthly ?? st.salaryCentavos * 30
+      });
+      assert.equal(st.salaryCentavos, baseCentavos);
+      assert.equal(st.exactMonthly, null);
+    }
+  }
+
+  // Corrupt/mismatched exactMonthly is ignored safely
+  const badExact = calc.normalizeConfig({ salaryBasis: 'daily', salaryCentavos: 70000, exactMonthly: 1800100 });
+  assert.equal(badExact.exactMonthly, null);
+
+  // Storage backward compatibility (v001 state without exactMonthly loads losslessly & rollback preserves fields)
+  const v1State = {
+    salaryBasis: 'monthly',
+    salaryCentavos: 2400000,
+    umaYear: 2026,
+    yearsService: 4,
+    aguinaldoDays: 15,
+    primaPct: 25,
+    proportional: false,
+    startDate: '2026-01-01',
+    endDate: '2026-12-31'
+  };
+  const upgraded = calc.normalizeConfig(v1State);
+  assert.equal(upgraded.salaryCentavos, 2400000);
+  assert.equal(upgraded.exactMonthly, null);
+  const edited = calc.normalizeConfig({ ...upgraded, yearsService: 6, aguinaldoDays: 20 });
+  const rolledBack = calc.normalizeConfig(JSON.parse(JSON.stringify(edited)));
+  assert.equal(rolledBack.yearsService, 6);
+  assert.equal(rolledBack.aguinaldoDays, 20);
+  assert.equal(calc.calculateBenefits(rolledBack).vacaciones.annualStatutoryDays, 22);
+
+  // Reversed and out-of-year proportional dates retract calculation cleanly (never silent 0)
+  const reversed = calc.calculateBenefits({
+    salaryBasis: 'daily',
+    salaryCentavos: 50000,
+    umaYear: 2026,
+    proportional: true,
+    startDate: '2026-08-01',
+    endDate: '2026-07-01'
+  });
+  assert.equal(reversed.ok, false);
+  assert.equal(reversed.reason, 'non-positive-span');
+
+  const outsideYear = calc.calculateBenefits({
+    salaryBasis: 'daily',
+    salaryCentavos: 50000,
+    umaYear: 2026,
+    proportional: true,
+    startDate: '2025-01-01',
+    endDate: '2025-12-31'
+  });
+  assert.equal(outsideYear.ok, false);
+  assert.equal(outsideYear.reason, 'date-outside-year');
+
+  // Script order includes calc-kit.js and calc-descriptor.js before calc.js
+  const idx = read('index.html');
+  assert.ok(idx.indexOf('./calc-kit.js') < idx.indexOf('./calc-descriptor.js'));
+  assert.ok(idx.indexOf('./calc-descriptor.js') < idx.indexOf('./calc.js'));
+  assert.ok(read('offline.html').includes('CalculatorDescriptor'));
+});

@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -130,13 +132,14 @@
             <div id="propDateFields" class="grid-2" hidden>
               <div class="field">
                 <label for="startDateInput" class="label" data-text="startDateLabel">Start date in year</label>
-                <input id="startDateInput" type="date" size="1" dir="ltr" value="2026-01-01">
+                <input id="startDateInput" type="date" min="2026-01-01" max="2026-12-31" size="1" dir="ltr" value="2026-01-01">
               </div>
               <div class="field">
                 <label for="endDateInput" class="label" data-text="endDateLabel">Cutoff date in year</label>
-                <input id="endDateInput" type="date" size="1" dir="ltr" value="2026-12-31">
+                <input id="endDateInput" type="date" min="2026-01-01" max="2026-12-31" size="1" dir="ltr" value="2026-12-31">
               </div>
               <small id="propDaysNote" class="muted num span-2" dir="ltr"></small>
+              <small id="propDateError" class="field-error span-2" role="alert" hidden data-text="propDateInvalid"></small>
             </div>
           </div>
         </details>
